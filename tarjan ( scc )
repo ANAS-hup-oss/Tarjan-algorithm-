@@ -1,0 +1,42 @@
+vector<vec>adj;
+vector<int>adj2[N];
+int n,m;
+vector<vec>comps;
+int instack[N],tin[N],low[N],comp[N],a[N],cost[N];
+stack<int>st;
+int timer;
+vec vis;
+void tarjan(int node) {
+    vis[node]=1,instack[node]=1;
+    low[node]=tin[node]=timer++;
+    st.push(node);
+    for(auto v:adj[node]) {
+        if(!vis[v]) {
+            tarjan(v);
+            low[node]=min(low[node],low[v]);
+        }
+        else if(instack[v]) {
+            low[node]=min(low[node],tin[v]);
+        }
+    }
+    if(low[node]==tin[node]) {
+        comps.push_back(vec());
+        int x=-1;
+        while(x!=node) {
+            x=st.top();
+            st.pop();
+            instack[x]=0;
+            comps.back().push_back(x);
+            comp[x]=comps.size();
+        }
+    }
+}
+void build_tree_of_scc() {
+    for(int i=1;i<=n;i++) {
+        for(int j=0;j<adj[i].size();j++){
+            int x=adj[i][j];
+            if(comp[i]!=comp[x])
+                adj2[comp[i]].push_back(comp[x]);
+        }
+    }
+}
